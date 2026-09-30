@@ -37,18 +37,13 @@ While a Claude Code task waits for an approval its session stays open. After `ap
 
 `max_concurrent_runs` in `daemon.yaml` (default 4) and in `org.yaml` (default 2); runs above the limits wait as `queued`. Merges go one at a time per project.
 
-## Schedules
+## Routines
 
-```sh
-shibaox schedule add "0 9 * * 1-5" hello-feature --org ./org --project ./project --input "daily check"
-shibaox schedule list | rm <id> | run <id>
-```
-
-A schedule whose previous run is still active is skipped (logged).
+Cron schedules, GitHub issues, pull requests and checks, a URL, a file or a command wake the daemon up and submit runs: see [Routines](Routines). `shibaox schedule …` is the cron subset under its older name.
 
 ## Reports
 
-A run asked for by a schedule or from Telegram carries an `origin` (runs it dispatches inherit it). When it ends, a report goes through the outbox to every channel that shows reports: Telegram gets `✓ hello-feature done · 5 nodes · $0.12 · 8m 42s · branch …` plus one line per node, what still needs you, the error and the vault note path; macOS gets a notification. A conversation run reports its reply only.
+A run asked for by a routine or from Telegram carries an `origin` (runs it dispatches inherit it). When it ends, a report goes through the outbox to every channel that shows reports: Telegram gets `✓ hello-feature done · 5 nodes · $0.12 · 8m 42s · branch …` plus one line per node, what still needs you, the error and the vault note path; macOS gets a notification. A conversation run reports its reply only.
 
 ## Model discovery
 
@@ -56,4 +51,4 @@ At start and after a key changes, the daemon asks the providers what they offer 
 
 ## The API
 
-Everything the CLI and the dashboard do goes through the socket: `POST /runs`, `GET /runs/:id`, `GET /runs/:id/events` (SSE), `GET /runs/:id/audit[?format=md]`, `POST /runs/prune`, `/inbox`, `/keys`, `/models`, `/orgs/default`, `/orgs/info`, `/orgs/config`, `/projects`, `/projects/profile`, `/schedules`, `/health`, `/shutdown`. On the socket it is unauthenticated by design (0600, local). With `listen` in `daemon.yaml` the same API answers on TCP with a bearer token: [Remote daemon](Remote-daemon).
+Everything the CLI and the dashboard do goes through the socket: `POST /runs`, `GET /runs/:id`, `GET /runs/:id/events` (SSE), `GET /runs/:id/audit[?format=md]`, `POST /runs/prune`, `/inbox`, `/keys`, `/models`, `/orgs/default`, `/orgs/info`, `/orgs/config`, `/projects`, `/projects/profile`, `/routines`, `/schedules` (the cron subset), `/health`, `/shutdown`. On the socket it is unauthenticated by design (0600, local). With `listen` in `daemon.yaml` the same API answers on TCP with a bearer token: [Remote daemon](Remote-daemon).
